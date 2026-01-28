@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🍌 転生！インフレ！バナナスロット！🍌</title>
+    <style>
+        /* --- 全体のデザイン --- */
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #FFF9C4;
+            background-image: radial-gradient(#FFF59D 10%, transparent 10%),
+                              radial-gradient(#FFF59D 10%, transparent 10%);
+            background-size: 50px 50px;
+            background-position: 0 0, 25px 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+            user-select: none;
+            transition: background-color 0.5s;
+        }
+
+        /* スーパーモード演出 */
+        body.super-mode {
+            background-color: #FFECB3;
+            background-image: radial-gradient(#FFD54F 10%, transparent 10%),
+                              radial-gradient(#FFD54F 10%, transparent 10%);
+            animation: bgShine 0.5s infinite alternate;
+        }
+        
+        /* バナナチャンス演出 */
+        body.chance-mode {
+            background-color: #FFEBEE;
+            animation: redAlert 0.5s infinite alternate;
+        }
+
+        /* ハイパーモード演出 */
+        body.hyper-mode {
+            background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+            background-size: 400% 400%;
+            animation: rainbowBG 2s ease infinite;
+        }
+
+        @keyframes bgShine { from { filter: brightness(1); } to { filter: brightness(1.1); } }
+        @keyframes redAlert { from { background-color: #FFEBEE; } to { background-color: #FFCDD2; } }
+        @keyframes rainbowBG { 
+            0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } 
+        }
+
+        /* ステータスバー */
+        .status-area {
+            position: absolute; top: 10px; right: 20px;
+            text-align: right; z-index: 20;
+            display: flex; flex-direction: column; gap: 5px; align-items: flex-end;
+        }
+        .status-badge {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 5px 15px; border-radius: 20px;
+            border: 2px solid #FFB74D;
+            font-weight: bold; color: #E65100;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.1);
+            font-size: 0.9rem;
+        }
+        .high-score-box { background: #FFECB3; color: #D84315; border-color: #FF8F00; }
+        
+        /* 転生トロフィーバッジ */
+        .trophy-box {
+            background: linear-gradient(135deg, #FFFDE7, #FFD700);
+            border: 2px solid #FFA000;
+            color: #E65100;
+            box-shadow: 0 0 10px #FFD700;
+            animation: pulseMachine 2s infinite;
+        }
+
+        h1 {
+            color: #F57F17; font-size: 1.6rem; margin: 10px 0;
+            text-shadow: 3px 3px 0px #FFF; z-index: 10; white-space: nowrap;
+        }
+
+        /* バナナゲージ */
+        .gauge-container {
+            display: flex; gap: 4px; margin-bottom: 10px;
+            background: rgba(255,255,255,0.6); padding: 5px 15px;
+            border-radius: 20px; border: 2px solid #FFF; z-index: 10;
+        }
+        .gauge-label { font-weight: bold; color: #F9A825; margin-right: 5px; display: flex; align-items: center; font-size: 0.8rem; }
+        .banana-slot {
+            width: 25px; height: 25px; font-size: 16px;
+            background-color: #EEE; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0.3; transition: all 0.3s; filter: grayscale(100%);
+        }
+        .banana-slot.active {
+            background-color: #FFFDE7; opacity: 1; filter: grayscale(0%);
+            transform: scale(1.3); box-shadow: 0 0 10px #FFEB3B;
+        }
+
+        /* スロットマシン */
+        .slot-machine {
+            background: linear-gradient(to bottom, #FFB74D, #FF9800);
+            padding: 15px; border-radius: 20px;
+            box-shadow: 0 10px 0 #E65100, 0 15px 20px rgba(0,0,0,0.2);
+            display: flex; gap: 8px; margin-bottom: 15px; z-index: 10;
+            border: 5px solid #FFE0B2; transition: transform 0.2s, box-shadow 0.2s;
+        }
+        body.super-mode .slot-machine {
+            border-color: #FFD700; box-shadow: 0 15px 0 #FF8F00, 0 0 30px #FFD700;
+            animation: vibrate 0.1s infinite;
+        }
+        body.chance-mode .slot-machine {
+            border: 5px solid #FF5252;
+            box-shadow: 0 0 20px #FF1744, 0 15px 0 #D50000;
+            animation: pulseMachine 0.3s infinite alternate;
+        }
+        body.hyper-mode .slot-machine {
+            border: 5px solid #FFF;
+            box-shadow: 0 0 30px #FFF, 0 0 50px #FFD700;
+            animation: shake 0.5s infinite;
+        }
+
+        @keyframes pulseMachine { from { transform: scale(1); } to { transform: scale(1.02); } }
+        @keyframes vibrate { 0% { transform: translate(0,0); } 50% { transform: translate(1px,-1px); } 100% { transform: translate(0,0); } }
+
+        .reel {
+            width: 70px; height: 90px;
+            background-color: white;
+            border: 3px solid #F57F17; border-radius: 10px;
+            font-size: 50px; display: flex; align-items: center; justify-content: center;
+            overflow: hidden; box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* 操作パネル */
+        .control-panel {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px; border-radius: 20px;
+            display: flex; flex-direction: column; align-items: center;
+            gap: 10px; z-index: 10; width: 320px; border: 4px solid #FFF;
+        }
+
+        .action-row {
+            display: flex; width: 100%; justify-content: space-between; align-items: center;
+        }
+
+        .coin-btn {
+            background: #FFCA28; border: none; font-size: 40px; padding: 5px 15px;
+            border-radius: 15px; cursor: pointer;
+            box-shadow: 0 4px 0 #F57F17; color: #FFF;
+            transition: transform 0.1s;
+        }
+        .coin-btn:active { transform: translateY(4px); box-shadow: none; }
+        .coin-btn:disabled { background: #CCC; box-shadow: 0 4px 0 #999; cursor: not-allowed; opacity: 0.5; }
+
+        .shop-btn {
+            background: #42A5F5; border: none; font-size: 1.1rem; padding: 10px 20px;
+            border-radius: 50px; cursor: pointer; color: white; font-weight: bold;
+            box-shadow: 0 4px 0 #1565C0;
+        }
+        .shop-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* バナナを貢ぐエリア */
+        .donate-container {
+            position: fixed; bottom: 20px; left: 20px; z-index: 100;
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .donate-counter {
+            background: #FFF; border: 2px solid #FBC02D; border-radius: 10px;
+            padding: 2px 8px; font-weight: bold; color: #E65100; font-size: 0.9rem;
+            margin-bottom: 5px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            animation: popIn 0.3s;
+        }
+        .donate-btn {
+            background: #FFEB3B; color: #E65100;
+            border: 4px solid #FBC02D; border-radius: 50%;
+            width: 80px; height: 80px;
+            font-weight: bold; font-size: 0.9rem;
+            cursor: pointer;
+            box-shadow: 0 5px 0 #F57F17, 0 10px 20px rgba(0,0,0,0.3);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            transition: transform 0.1s;
+            line-height: 1.1;
+        }
+        .donate-btn:active { transform: scale(0.95) translateY(5px); box-shadow: 0 0 0 #F57F17; }
+        .donate-btn:disabled { background: #E0E0E0; border-color: #BDBDBD; color: #9E9E9E; box-shadow: none; cursor: not-allowed; }
+        .donate-icon { font-size: 24px; display: block; }
+
+        /* 転生ボタン（特殊） */
+        #prestige-btn-container {
+            position: fixed; bottom: 20px; right: 20px; z-index: 100;
+            display: none; /* 条件を満たすと表示 */
+            animation: popIn 0.5s;
+        }
+        .prestige-btn {
+            background: linear-gradient(45deg, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF);
+            background-size: 400% 400%;
+            animation: rainbowBG 2s ease infinite;
+            color: white; border: 4px solid #FFF;
+            border-radius: 50px; padding: 15px 25px;
+            font-weight: 900; font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5), 0 5px 0 #333;
+            text-shadow: 2px 2px 0 #000;
+        }
+        .prestige-btn:active { transform: translateY(5px); box-shadow: none; }
+
+        .info-display {
+            display: flex; gap: 15px; font-size: 1.1rem; font-weight: bold; color: #333;
+            background: #EEE; padding: 5px 15px; border-radius: 10px;
+        }
+
+        #spin-btn {
+            background: linear-gradient(to bottom, #FF5252, #D32F2F);
+            color: white; font-size: 1.4rem; font-weight: bold;
+            padding: 12px; border: none; border-radius: 50px;
+            box-shadow: 0 6px 0 #B71C1C; cursor: pointer; width: 100%;
+        }
+        #spin-btn:active { transform: translateY(6px); box-shadow: none; }
+        #spin-btn:disabled { background: #ccc; box-shadow: none; cursor: not-allowed; transform: translateY(3px); }
+
+        body.chance-mode #spin-btn {
+            background: linear-gradient(to bottom, #FF1744, #B71C1C);
+            animation: pulseBtn 0.2s infinite alternate;
+        }
+        body.hyper-mode #spin-btn {
+            background: linear-gradient(to right, #FF0000, #FFFF00, #00FF00, #00FFFF, #0000FF, #FF00FF);
+            background-size: 200% 200%;
+            animation: rainbowBG 1s infinite;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        /* モーダル共通 */
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.7); z-index: 100;
+            align-items: center; justify-content: center; backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: #FFF; padding: 30px; border-radius: 20px;
+            text-align: center; max-width: 90%; width: 380px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            animation: popIn 0.3s; position: relative;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        /* 特殊モーダル */
+        .chance-modal-content {
+            background: radial-gradient(circle, #FFEBEE, #FFCDD2);
+            border: 6px solid #FF1744;
+            animation: popIn 0.3s, shake 0.5s infinite;
+        }
+        .super-start-content {
+            background: radial-gradient(circle, #FFFDE7, #FFF9C4);
+            border: 6px solid #FFD700;
+        }
+        
+        /* 転生モーダル */
+        .prestige-modal-content {
+            background: #212121; color: #FFF;
+            border: 6px solid #FFD700;
+            box-shadow: 0 0 50px #FFD700;
+        }
+
+        @keyframes shake { 0% { transform: translate(1px, 1px) rotate(0deg); } 50% { transform: translate(-1px, 2px) rotate(-1deg); } 100% { transform: translate(1px, -2px) rotate(-1deg); } }
+
+        .close-btn {
+            margin-top: 20px; padding: 10px 30px; background: #4CAF50; color: white;
+            border: none; border-radius: 20px; font-weight: bold; cursor: pointer;
+            box-shadow: 0 4px 0 #2E7D32;
+        }
+        .close-btn:active { transform: translateY(4px); box-shadow: none; }
+
+        /* ショップ用スタイル */
+        .shop-header {
+            background-color: #BBDEFB; color: #0D47A1; font-weight: bold; padding: 10px;
+            border-radius: 10px; margin-bottom: 15px; font-size: 1.2rem;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .shop-title { font-size: 1.5rem; color: #1565C0; margin-bottom: 10px; border-bottom: 2px solid #BBDEFB; padding-bottom: 5px; }
+        .shop-item {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #E3F2FD; margin-bottom: 10px; padding: 10px; border-radius: 10px;
+            border: 2px solid #90CAF9;
+        }
+        .shop-item-info { text-align: left; width: 65%; }
+        .shop-item-name { font-weight: bold; font-size: 1rem; color: #0D47A1; }
+        .shop-item-desc { font-size: 0.85rem; color: #555; margin-top: 3px;}
+        .shop-item-val { font-size: 0.9rem; color: #E65100; font-weight: bold; background: #FFF; padding: 2px 6px; border-radius: 5px; margin-top: 3px; display:inline-block;}
+        .buy-btn {
+            background: #FF9800; color: white; border: none; padding: 8px 12px;
+            border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 3px 0 #F57C00;
+            font-size: 0.8rem; min-width: 90px; transition: all 0.1s;
+            word-break: break-all;
+        }
+        .buy-btn:active { transform: translateY(3px); box-shadow: none; }
+        .buy-btn:disabled { background: #BDBDBD; box-shadow: none; cursor: not-allowed; color: #757575; }
+
+        .big-emoji { font-size: 80px; display: block; margin: 10px 0; }
+        .result-text { font-size: 1.8rem; font-weight: 900; margin-bottom: 5px; color: #333; }
+        .payout-text { font-size: 1.2rem; color: #E65100; font-weight: bold; }
+
+        .stats-list {
+            text-align: left; background: #FFF; padding: 15px; border-radius: 10px;
+            margin: 15px 0; border: 2px solid #FFCDD2;
+        }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: bold; color: #555; border-bottom: 1px dashed #DDD; padding-bottom: 2px; }
+        .stat-val { color: #D32F2F; }
+
+        #floating-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .float-item { position: absolute; bottom: -100px; opacity: 0.6; animation: floatUp linear forwards; }
+        @keyframes floatUp { to { transform: translateY(-120vh) rotate(360deg); opacity: 0; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="status-area">
+        <div class="status-badge high-score-box">最高: <span id="max-coins">100</span>枚</div>
+        <div class="status-badge trophy-box">🏆 トロフィー: <span id="trophy-count">0</span></div>
+        <div class="status-badge">運気 Lv.<span id="luck-level">1</span></div>
+        <div class="status-badge">パワー Lv.<span id="power-level">1</span></div>
+        <div class="status-badge" style="border-color: #FF5252; color: #D32F2F;">チャンス Lv.<span id="chance-level">1</span></div>
+    </div>
+
+    <h1>🍌 スーパー！ウルトラ！バナナスロット！🍌</h1>
+
+    <div class="gauge-container">
+        <div class="gauge-label">BANANA<br>GAUGE</div>
+        <div class="banana-slot" id="b-slot-0">🍌</div>
+        <div class="banana-slot" id="b-slot-1">🍌</div>
+        <div class="banana-slot" id="b-slot-2">🍌</div>
+        <div class="banana-slot" id="b-slot-3">🍌</div>
+        <div class="banana-slot" id="b-slot-4">🍌</div>
+        <div class="banana-slot" id="b-slot-5">🍌</div>
+        <div class="banana-slot" id="b-slot-6">🍌</div>
+    </div>
+
+    <div class="slot-machine">
+        <div class="reel" id="reel1">❓</div>
+        <div class="reel" id="reel2">❓</div>
+        <div class="reel" id="reel3">❓</div>
+    </div>
+
+    <div class="control-panel">
+        <div class="info-display">
+            <div>💰 <span id="current-coins">100</span></div>
+            <div>🎰 <span id="bet-coins">0</span></div>
+        </div>
+
+        <div class="action-row">
+            <button id="insert-coin-btn" class="coin-btn">💲投入</button>
+            <button id="open-shop-btn" class="shop-btn" onclick="openShop()">🛒 お店</button>
+        </div>
+        
+        <div class="instruction">👇 長押しで連続投入！ / お店で強化！</div>
+
+        <button id="spin-btn" onclick="startSpin()" disabled>スタート！</button>
+    </div>
+
+    <div class="donate-container">
+        <div class="donate-counter">🍌貢ぎ: <span id="donate-count">0</span></div>
+        <button id="donate-btn" class="donate-btn" disabled>
+            <span class="donate-icon">🍌</span>
+            貢ぐ<br>
+            <small style="font-size:0.7rem;">(10枚)</small>
+        </button>
+    </div>
+
+    <div id="prestige-btn-container">
+        <button class="prestige-btn" onclick="showPrestigeConfirm()">🏆 転生する！！</button>
+    </div>
+
+    <div id="result-modal" class="modal">
+        <div class="modal-content" id="modal-content-box">
+            <div id="modal-emoji" class="big-emoji"></div>
+            <div id="modal-text" class="result-text"></div>
+            <div id="payout-text" class="payout-text"></div>
+            <button class="close-btn" onclick="closeModal()">もういっかい！</button>
+        </div>
+    </div>
+
+    <div id="chance-modal" class="modal">
+        <div class="modal-content chance-modal-content">
+            <div class="big-emoji" style="animation: pulseBtn 0.2s infinite;">🚨</div>
+            <div class="result-text" style="color:#D32F2F; font-size: 1.6rem;">バナナチャンス！<br>タイム！</div>
+            <p style="font-weight:bold; color:#555;">次のスロットで<br>バナナ確率が超アップ！？</p>
+            <button class="close-btn" style="background:#FF5252;" onclick="startBananaChance()">突入する！！</button>
+        </div>
+    </div>
+
+    <div id="super-start-modal" class="modal">
+        <div class="modal-content super-start-content">
+            <div class="big-emoji">🌟</div>
+            <div class="result-text" style="color:#FBC02D;">スーパーモード<br>突入！</div>
+            <p style="text-align:left; background:rgba(255,255,255,0.7); padding:10px; border-radius:10px;">
+                <b>🍌 バナナ当選確率 大アップ！</b><br>
+                <b>💰 配当が7倍に！</b><br>
+                <b>⚡ 1回きりの大勝負！</b>
+            </p>
+            <button class="close-btn" style="background:#FBC02D; color:#E65100;" onclick="startSuperMode()">挑戦する！</button>
+        </div>
+    </div>
+
+    <div id="prestige-modal" class="modal">
+        <div class="modal-content prestige-modal-content">
+            <div class="big-emoji">🏆</div>
+            <div class="result-text" style="color:#FFD700;">転生しますか？</div>
+            <p style="text-align:left; background:rgba(255,255,255,0.1); padding:10px; border-radius:10px; margin-bottom: 20px;">
+                コインとショップLvがリセットされます。<br>
+                代わりに<b>「バナナトロフィー」</b>を獲得！<br><br>
+                <span style="color:#FFD700; font-weight:bold;">効果: 1つにつき全配当 +100%(2倍)</span>
+            </p>
+            <div style="display:flex; justify-content:space-around;">
+                <button class="close-btn" style="background:#555; margin-top:0;" onclick="closePrestigeModal()">やめる</button>
+                <button class="close-btn" style="background:linear-gradient(45deg, #FFD700, #FFA000); color:#000; margin-top:0; box-shadow:0 4px 0 #E65100;" onclick="doPrestige()">転生する！</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="shop-modal" class="modal">
+        <div class="modal-content" style="width: 420px; background: #FFFDE7; border: 4px solid #FBC02D;">
+            <div class="shop-title">🛒 バナナショップ</div>
+            <div class="shop-header">
+                <span>所持金:</span>
+                <span id="shop-current-coins" style="font-size:1.4rem; color:#E65100;">100</span>
+                <span>枚</span>
+            </div>
+            <div id="shop-items-container"></div>
+            <button class="close-btn" onclick="closeShop()">閉じる</button>
+        </div>
+    </div>
+
+    <div id="gameover-modal" class="modal">
+        <div class="modal-content" style="background: #FFEBEE; border: 4px solid #EF5350;">
+            <div class="big-emoji">💸</div>
+            <div class="result-text" style="color:#D32F2F;">破産…</div>
+            <p>コインが尽きました。</p>
+            <div class="stats-list" id="gameover-stats"></div>
+            <button class="close-btn" onclick="resetGame()" style="background-color: #FF5252;">最初から（100枚）</button>
+        </div>
+    </div>
+
+    <div id="floating-container"></div>
+
+<script>
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.3; 
+    masterGain.connect(audioCtx.destination);
+
+    function playTone(freq, type, duration, startTime = 0, vol = 0.3) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type; 
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + startTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + startTime + duration);
+        osc.connect(gain); gain.connect(masterGain);
+        osc.start(audioCtx.currentTime + startTime);
+        osc.stop(audioCtx.currentTime + startTime + duration);
+    }
+
+    const playCoinSound = () => { playTone(1200, 'sine', 0.1, 0, 0.1); playTone(1600, 'sine', 0.1, 0.05, 0.1); };
+    const playClickSound = () => playTone(800, 'sine', 0.08);
+    const playShopBuySound = () => { playTone(600, 'square', 0.1); playTone(1200, 'square', 0.2, 0.1); };
+    const playChargeSound = () => playTone(500 + (bananaGauge * 100), 'sawtooth', 0.2);
+    const playStopSound = () => playTone(200, 'square', 0.08);
+    const playDonateSound = () => { playTone(600, 'sine', 0.1, 0, 0.2); playTone(900, 'sine', 0.2, 0.1, 0.2); };
+
+    const playLoseSound = () => {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(50, audioCtx.currentTime + 0.5);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.5);
+        osc.connect(gain); gain.connect(masterGain);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.5);
+    };
+
+    const playGameOverSound = () => {
+         playTone(392.00, 'triangle', 0.4, 0); 
+         playTone(369.99, 'triangle', 0.4, 0.4); 
+         playTone(349.23, 'triangle', 0.4, 0.8); 
+         playTone(329.63, 'triangle', 1.2, 1.2); 
+    };
+
+    const playPrestigeSound = () => {
+        // 壮大なファンファーレ
+        const now = audioCtx.currentTime;
+        [0, 0.2, 0.4, 0.8].forEach((t,i) => {
+            playTone(523.25, 'sawtooth', 0.2, t, 0.3); // Do
+            playTone(783.99, 'sawtooth', 0.2, t, 0.3); // So
+        });
+        playTone(1046.50, 'sawtooth', 1.5, 1.0, 0.5); // High Do
+        // キラキラ
+        for(let i=0; i<15; i++) {
+            playTone(1000 + Math.random()*2000, 'sine', 0.1, 1.0 + i*0.1, 0.2);
+        }
+    };
+
+    const playChanceAlert = () => {
+        for(let i=0; i<6; i++) {
+            playTone(800, 'sawtooth', 0.2, i*0.2, 0.4);
+            playTone(600, 'sawtooth', 0.2, i*0.2+0.1, 0.4);
+        }
+    };
+
+    const playHyperSound = () => {
+        for(let i=0; i<10; i++) {
+            playTone(400 + Math.random()*1000, 'square', 0.1, i*0.05, 0.3);
+        }
+    };
+
+    let spinIntervalSound;
+    const playSpinSound = (isChance, isHyper) => { 
+        let baseFreq = 300;
+        let type = 'triangle';
+        if (isHyper) { baseFreq = 800; type = 'square'; }
+        else if (isChance) { baseFreq = 600; type = 'sawtooth'; }
+        spinIntervalSound = setInterval(() => playTone(baseFreq, type, 0.05), 90); 
+    };
+    const stopSpinSound = () => clearInterval(spinIntervalSound);
+
+    const playWinSound = (isBig) => {
+        if(isBig) {
+            [0, 0.1, 0.2, 0.3, 0.4].forEach((t, i) => playTone(523 + (i*100), 'square', 0.2, t));
+            playTone(1046, 'sine', 1.0, 0.5);
+        } else {
+            playTone(523, 'sine', 0.1, 0); playTone(659, 'sine', 0.1, 0.1); playTone(783, 'sine', 0.3, 0.2);
+        }
+    };
+
+    // ============================================
+    //  ゲーム設定 & 変数
+    // ============================================
+
+    const symbols = ['🍌', '🍒', '🍇', '🍊', '🍋', '🍉'];
+    
+    let coins = 100; 
+    let maxCoins = 100; 
+
+    let sessionMaxCoins = 100;
+    let totalSpent = 0;
+    let totalSpins = 0;
+    let totalWins = 0;
+    let totalBananaWins = 0;
+    let donatedBananas = 0;
+    
+    let trophyCount = 0;
+
+    let bet = 0;
+    let isSpinning = false;
+    let bananaGauge = 0;
+    let isSuperMode = false;
+    let isShopOpen = false;
+    let isBananaChance = false; 
+
+    let luckLevel = 1; 
+    let powerLevel = 1; 
+    let chanceLevel = 1; 
+
+    const shopItems = [
+        {
+            id: 'luck', name: '✨ 運気アップ', desc: '当たりやすくなるよ！',
+            baseCost: 100, costMult: 1.5, level: 1, maxLevel: 9999,
+            action: () => { luckLevel++; }
+        },
+        {
+            id: 'power', name: '💪 パワーアップ', desc: '当たった時のコインが増えるよ！',
+            baseCost: 100, costMult: 1.5, level: 1, maxLevel: 9999,
+            action: () => { powerLevel++; }
+        },
+        { 
+            id: 'chance', name: '🍀 チャンスUP', desc: 'チャンスタイムがきやすくなる！',
+            baseCost: 200, costMult: 1.8, level: 1, maxLevel: 9999,
+            action: () => { chanceLevel++; }
+        },
+        {
+            id: 'gauge', name: '🔋 バナナチャージ', desc: 'ゲージを1つ回復するよ',
+            baseCost: 300, costMult: 1.0, level: 0, maxLevel: 9999,
+            action: () => { if(bananaGauge < 7) { bananaGauge++; playChargeSound(); } }
+        }
+    ];
+
+    const els = {
+        coins: document.getElementById('current-coins'),
+        maxCoins: document.getElementById('max-coins'),
+        trophyCount: document.getElementById('trophy-count'), 
+        bet: document.getElementById('bet-coins'),
+        spinBtn: document.getElementById('spin-btn'),
+        insertBtn: document.getElementById('insert-coin-btn'),
+        donateBtn: document.getElementById('donate-btn'), 
+        donateCount: document.getElementById('donate-count'),
+        prestigeBtnContainer: document.getElementById('prestige-btn-container'), 
+        reels: [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')],
+        modal: document.getElementById('result-modal'),
+        chanceModal: document.getElementById('chance-modal'),
+        superStartModal: document.getElementById('super-start-modal'),
+        prestigeModal: document.getElementById('prestige-modal'), 
+        modalEmoji: document.getElementById('modal-emoji'),
+        modalText: document.getElementById('modal-text'),
+        payoutText: document.getElementById('payout-text'),
+        gaugeSlots: Array.from({length:7}, (_,i) => document.getElementById(`b-slot-${i}`)),
+        shopModal: document.getElementById('shop-modal'),
+        shopList: document.getElementById('shop-items-container'),
+        shopCoins: document.getElementById('shop-current-coins'),
+        gameOverStats: document.getElementById('gameover-stats'),
+        levels: {
+            luck: document.getElementById('luck-level'),
+            power: document.getElementById('power-level'),
+            chance: document.getElementById('chance-level')
+        }
+    };
+
+    // ============================================
+    //  ゲームロジック
+    // ============================================
+
+    function updateUI() {
+        els.coins.textContent = coins.toLocaleString(); 
+        
+        if (coins > sessionMaxCoins) sessionMaxCoins = coins;
+        if (coins > maxCoins) {
+            maxCoins = coins;
+            els.maxCoins.style.color = 'red';
+            setTimeout(()=>els.maxCoins.style.color = '', 500);
+        }
+        els.maxCoins.textContent = maxCoins.toLocaleString();
+        
+        if (coins >= 1000000) {
+            els.prestigeBtnContainer.style.display = 'block';
+        } else {
+            els.prestigeBtnContainer.style.display = 'none';
+        }
+        els.trophyCount.textContent = trophyCount;
+
+        els.bet.textContent = bet.toLocaleString();
+        els.donateCount.textContent = Math.floor(donatedBananas); 
+
+        els.levels.luck.textContent = luckLevel;
+        els.levels.power.textContent = powerLevel;
+        els.levels.chance.textContent = chanceLevel;
+
+        els.insertBtn.disabled = (coins === 0);
+        els.donateBtn.disabled = (coins <= 10); 
+        
+        if (bet > 0 && !isSpinning && !isShopOpen) {
+            els.spinBtn.disabled = false;
+            const isHyper = isSuperMode && isBananaChance;
+            if(isHyper) {
+                document.body.classList.add('hyper-mode'); 
+                els.spinBtn.textContent = "🌈 HYPER BANANA SPIN!!! 🌈";
+            } else {
+                document.body.classList.remove('hyper-mode');
+                if (isSuperMode) els.spinBtn.textContent = "🔥 スーパー！スピン！ 🔥";
+                else if (isBananaChance) els.spinBtn.textContent = "🍌 チャンス！スピン！ 🍌"; 
+                else els.spinBtn.textContent = "スタート！";
+            }
+        } else {
+            els.spinBtn.disabled = true;
+            if(bet === 0) els.spinBtn.textContent = "コインを入れてね";
+        }
+
+        els.gaugeSlots.forEach((slot, idx) => {
+            if (idx < bananaGauge) slot.classList.add('active');
+            else slot.classList.remove('active');
+        });
+    }
+
+    // --- コイン投入 ---
+    let betInterval;
+    let betHoldTime = 0;
+    const insertCoinProcess = () => {
+        if (coins <= 0) { clearInterval(betInterval); return; }
+        betHoldTime++;
+        
+        let amountToAdd = 1;
+        if (betHoldTime > 10) amountToAdd = 10;     
+        if (betHoldTime > 30) amountToAdd = 50;     
+        if (betHoldTime > 50) amountToAdd = 100;    
+        if (betHoldTime > 80) amountToAdd = 1000;   
+        if (betHoldTime > 120) amountToAdd = 10000;
+        if (betHoldTime > 150) amountToAdd = 50000;
+        if (betHoldTime > 200) amountToAdd = 100000;
+
+        if (amountToAdd > coins) amountToAdd = coins;
+
+        if (amountToAdd > 0) {
+            playCoinSound();
+            coins -= amountToAdd;
+            bet += amountToAdd;
+            totalSpent += amountToAdd;
+            updateUI();
+            if (betHoldTime % 2 === 0) createFloatingItem('💲', 20);
+        }
+    };
+    const startBetting = (e) => {
+        if(e.cancelable) e.preventDefault(); 
+        if(coins > 0 && !isSpinning && !isShopOpen) {
+            betHoldTime = 0;
+            insertCoinProcess(); 
+            betInterval = setInterval(insertCoinProcess, 100); 
+        }
+    };
+    const stopBetting = () => clearInterval(betInterval);
+    els.insertBtn.addEventListener('mousedown', startBetting);
+    els.insertBtn.addEventListener('touchstart', startBetting, {passive: false});
+    window.addEventListener('mouseup', stopBetting);
+    window.addEventListener('touchend', stopBetting);
+
+    // --- バナナを貢ぐロジック ---
+    let donateInterval;
+    let donateHoldTime = 0; 
+    
+    const donateProcess = () => {
+        if (coins <= 10) { clearInterval(donateInterval); return; }
+        donateHoldTime++;
+        
+        let donateAmount = 10;
+        if (donateHoldTime > 10) donateAmount = 50; 
+        if (donateHoldTime > 20) donateAmount = 100; 
+        if (donateHoldTime > 40) donateAmount = 1000; 
+        
+        if (coins - donateAmount < 10) {
+            donateAmount = coins - 10;
+        }
+        
+        if(donateAmount > 0) {
+            coins -= donateAmount;
+            donatedBananas += (donateAmount / 10);
+            playDonateSound();
+            updateUI();
+
+            let spawnCount = 4 + Math.floor(donateAmount / 100); 
+            if(spawnCount > 15) spawnCount = 15; 
+
+            for(let i=0; i<spawnCount; i++) {
+                setTimeout(() => {
+                    const char = (Math.random() < 0.1) ? '💖' : '🍌';
+                    const size = (char === '💖') ? 60 : 30;
+                    createFloatingItem(char, size);
+                }, i * 30);
+            }
+        }
+    };
+    
+    const startDonate = (e) => {
+        if(e.cancelable) e.preventDefault();
+        if(coins > 10 && !isShopOpen) {
+            donateHoldTime = 0; 
+            donateProcess();
+            donateInterval = setInterval(donateProcess, 150); 
+        }
+    }
+    const stopDonate = () => clearInterval(donateInterval);
+
+    els.donateBtn.addEventListener('mousedown', startDonate);
+    els.donateBtn.addEventListener('touchstart', startDonate, {passive: false});
+    window.addEventListener('mouseup', () => { stopBetting(); stopDonate(); });
+    window.addEventListener('touchend', () => { stopBetting(); stopDonate(); });
+
+
+    // --- スロット回転 ---
+    function startSpin() {
+        if (isSpinning || bet === 0) return;
+        
+        playClickSound();
+        const isHyper = isSuperMode && isBananaChance;
+        if(isHyper) playHyperSound();
+        
+        setTimeout(() => playSpinSound(isBananaChance, isHyper), 100); 
+
+        isSpinning = true;
+        els.spinBtn.disabled = true;
+        totalSpins++;
+
+        let winChance = Math.min(0.35 + ((luckLevel - 1) * 0.03), 1.0); 
+        
+        if (isBananaChance || isSuperMode) winChance = 0.90; 
+        if (isHyper) winChance = 1.0; 
+        
+        const rand = Math.random();
+        let resultSymbol = null;
+        let isWin = false;
+
+        if (rand < winChance) {
+            isWin = true;
+            const subRand = Math.random();
+            let bananaProb = 0.15;
+            
+            if (isSuperMode) bananaProb = 0.60; 
+            if (isBananaChance) bananaProb = 0.80;
+            if (isHyper) bananaProb = 1.0;
+
+            if (subRand < bananaProb) { 
+                resultSymbol = '🍌'; 
+            } else {
+                const fruits = ['🍒', '🍇', '🍊', '🍋', '🍉'];
+                resultSymbol = fruits[Math.floor(Math.random() * fruits.length)];
+            }
+        } else {
+            isWin = false;
+        }
+
+        let intervals = [];
+        els.reels.forEach((reel, index) => {
+            const interval = setInterval(() => {
+                reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+            }, 80);
+            intervals.push(interval);
+        });
+
+        els.reels.forEach((reel, index) => {
+            setTimeout(() => {
+                clearInterval(intervals[index]);
+                playStopSound();
+
+                if (isWin) {
+                    reel.textContent = resultSymbol;
+                } else {
+                    if (index === 2) {
+                        if (els.reels[0].textContent === els.reels[1].textContent) {
+                            let failSymbol;
+                            do { failSymbol = symbols[Math.floor(Math.random() * symbols.length)];
+                            } while (failSymbol === els.reels[0].textContent);
+                            reel.textContent = failSymbol;
+                        } else {
+                            reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                        }
+                    } else if (index === 1) {
+                        if (Math.random() < 0.4) reel.textContent = els.reels[0].textContent;
+                        else reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    } else {
+                        reel.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    }
+                }
+
+                if (index === 2) {
+                    stopSpinSound();
+                    setTimeout(() => showResult(isWin, resultSymbol), 500);
+                }
+            }, 1000 + (index * 600));
+        });
+    }
+
+    function showResult(isWin, symbol) {
+        els.modal.style.display = 'flex';
+        let multiplier = 0;
+        let winAmount = 0;
+
+        if (isWin) {
+            totalWins++;
+            if (symbol === '🍌') totalBananaWins++;
+
+            let baseMult = 2; 
+            if (symbol === '🍌') baseMult = 7; 
+
+            let powerMult = 1 + (powerLevel - 1) * 0.5;
+            if (isSuperMode) powerMult *= 7;
+            if (isBananaChance) powerMult *= 1.5;
+
+            if (isSuperMode && isBananaChance) {
+                powerMult = 20; 
+            }
+
+            let trophyMult = 1 + trophyCount;
+            multiplier = baseMult * powerMult * trophyMult;
+            winAmount = Math.floor(bet * multiplier);
+
+            coins += winAmount;
+
+            els.modalEmoji.textContent = symbol;
+            if (symbol === '🍌') {
+                if (isSuperMode && isBananaChance) {
+                    els.modalText.textContent = '🌈 HYPER WIN!!! 🌈';
+                } else if (isSuperMode) {
+                    els.modalText.textContent = '超！バナナ！(x7)';
+                } else if (isBananaChance) {
+                    els.modalText.textContent = 'チャンス成功！！';
+                } else {
+                    els.modalText.textContent = 'バナナ！！！！！';
+                }
+                
+                els.modalText.style.color = '#F57F17';
+                playWinSound(true);
+                
+                if (!isSuperMode && bananaGauge < 7) {
+                    bananaGauge++;
+                    setTimeout(playChargeSound, 500);
+                }
+            } else {
+                els.modalText.textContent = 'あたり！';
+                els.modalText.style.color = '#333';
+                playWinSound(false);
+            }
+            
+            // ★変更: 倍率表示の追加
+            let payoutStr = `+${winAmount.toLocaleString()}枚 <span style="font-size:1.0rem; color:#555;">(x${multiplier.toFixed(1)})</span>`;
+            if (trophyCount > 0) {
+                 payoutStr += `<br><span style="font-size:0.8rem; color:#FFA000;">★トロフィーボーナス x${trophyMult} 適用済</span>`;
+            }
+            els.payoutText.innerHTML = payoutStr;
+            
+            let count = Math.min(winAmount / 100, 30);
+            if (count < 5) count = 5;
+            for(let i=0; i<count; i++) setTimeout(() => createFloatingItem(symbol, 30), i*100);
+
+        } else {
+            playLoseSound();
+            els.modalEmoji.textContent = '😢';
+            els.modalText.textContent = 'ざんねん…';
+            els.payoutText.textContent = '';
+        }
+        
+        if(isBananaChance) endBananaChance();
+        if(isSuperMode) endSuperMode();
+
+        updateUI();
+    }
+
+    function closeModal() {
+        playClickSound();
+        els.modal.style.display = 'none';
+
+        if (!isSuperMode && bananaGauge >= 7) {
+            els.superStartModal.style.display = 'flex';
+        } 
+        else {
+            checkChanceTrigger();
+        }
+
+        bet = 0;
+        isSpinning = false;
+        updateUI();
+
+        if (coins <= 0) {
+            playGameOverSound();
+            els.gameOverStats.innerHTML = `
+                <div class="stat-row"><span>📈 最高到達枚数</span> <span class="stat-val">${sessionMaxCoins.toLocaleString()}枚</span></div>
+                <div class="stat-row"><span>💸 総消費コイン</span> <span class="stat-val">${totalSpent.toLocaleString()}枚</span></div>
+                <div class="stat-row"><span>🎰 スピン回数</span> <span class="stat-val">${totalSpins}回</span></div>
+                <div class="stat-row"><span>✨ 当選回数</span> <span class="stat-val">${totalWins}回</span></div>
+                <div class="stat-row"><span>🍌 バナナ回数</span> <span class="stat-val">${totalBananaWins}回</span></div>
+                <div class="stat-row"><span>💖 貢いだ数</span> <span class="stat-val">${Math.floor(donatedBananas)}回</span></div>
+            `;
+            document.getElementById('gameover-modal').style.display = 'flex';
+        }
+    }
+
+    function checkChanceTrigger() {
+        if (!isSuperMode && !isBananaChance && coins > 0) {
+            const chanceProb = Math.min(0.05 + ((chanceLevel - 1) * 0.05), 1.0); 
+            if (Math.random() < chanceProb) {
+                setTimeout(() => {
+                    playChanceAlert();
+                    els.chanceModal.style.display = 'flex';
+                }, 500);
+            }
+        }
+    }
+
+    function startBananaChance() {
+        playClickSound();
+        els.chanceModal.style.display = 'none';
+        isBananaChance = true;
+        document.body.classList.add('chance-mode');
+        updateUI();
+    }
+    function endBananaChance() {
+        isBananaChance = false;
+        document.body.classList.remove('chance-mode');
+        document.body.classList.remove('hyper-mode'); 
+    }
+
+    function startSuperMode() {
+        playClickSound();
+        els.superStartModal.style.display = 'none';
+        
+        isSuperMode = true;
+        document.body.classList.add('super-mode');
+        playWinSound(true); 
+        createFloatingItem('🍌', 100); 
+        
+        checkChanceTrigger(); 
+        
+        updateUI();
+    }
+    function endSuperMode() {
+        isSuperMode = false;
+        bananaGauge = 0;
+        document.body.classList.remove('super-mode');
+        document.body.classList.remove('hyper-mode'); 
+    }
+
+    // --- 転生（プレステージ）機能 ---
+    function showPrestigeConfirm() {
+        playClickSound();
+        els.prestigeModal.style.display = 'flex';
+    }
+    function closePrestigeModal() {
+        playClickSound();
+        els.prestigeModal.style.display = 'none';
+    }
+    function doPrestige() {
+        closePrestigeModal();
+        playPrestigeSound();
+        
+        trophyCount++;
+        
+        for(let i=0; i<30; i++) {
+            setTimeout(() => createFloatingItem('🏆', 60), i*50);
+        }
+        
+        resetGame(true);
+    }
+
+    // --- ショップ機能 ---
+    function openShop() {
+        if(isSpinning) return;
+        isShopOpen = true;
+        playClickSound();
+        els.shopModal.style.display = 'flex';
+        renderShopItems();
+    }
+    
+    function closeShop() {
+        playClickSound();
+        isShopOpen = false;
+        els.shopModal.style.display = 'none';
+        
+        if(!isSuperMode && bananaGauge >= 7) {
+            startSuperMode();
+        } else {
+            updateUI();
+        }
+    }
+    
+    function getCost(item) {
+        return Math.floor(item.baseCost * Math.pow(item.costMult, item.level - 1));
+    }
+    function renderShopItems() {
+        els.shopList.innerHTML = '';
+        els.shopCoins.textContent = coins.toLocaleString();
+        shopItems.forEach(item => {
+            const cost = getCost(item);
+            const canBuy = coins > cost;
+            
+            let isMaxed = false;
+            if(item.id === 'gauge' && bananaGauge >= 7) isMaxed = true;
+
+            let valHtml = '';
+            if (item.id === 'luck') {
+                const cur = Math.round((0.35 + ((item.level - 1) * 0.03)) * 100);
+                const nxt = Math.round((0.35 + ((item.level) * 0.03)) * 100);
+                valHtml = `<div class="shop-item-val">確率: ${cur}% ➤ ${nxt}%</div>`;
+            } else if (item.id === 'power') {
+                const cur = (1 + (item.level - 1) * 0.5).toFixed(1);
+                const nxt = (1 + (item.level) * 0.5).toFixed(1);
+                valHtml = `<div class="shop-item-val">倍率: x${cur} ➤ x${nxt}</div>`;
+            } else if (item.id === 'chance') {
+                const cur = Math.round((0.05 + ((item.level - 1) * 0.05)) * 100);
+                const nxt = Math.round((0.05 + ((item.level) * 0.05)) * 100);
+                valHtml = `<div class="shop-item-val">発生率: ${cur}% ➤ ${nxt}%</div>`;
+            }
+            
+            const div = document.createElement('div');
+            div.className = 'shop-item';
+            div.innerHTML = `
+                <div class="shop-item-info">
+                    <div class="shop-item-name">${item.name} <small>(Lv.${item.level})</small></div>
+                    ${valHtml}
+                    <div class="shop-item-desc">${item.desc}</div>
+                </div>
+                <button class="buy-btn" ${canBuy && !isMaxed ? '' : 'disabled'}>
+                    ${isMaxed ? 'MAX' : cost.toLocaleString() + '枚'}
+                </button>
+            `;
+            div.querySelector('button').onclick = () => {
+                if (coins > cost) {
+                    playShopBuySound();
+                    coins -= cost;
+                    if (item.id !== 'gauge') item.level++; 
+                    item.action(); 
+                    createFloatingItem('✨', 40);
+                    updateUI();
+                    renderShopItems(); 
+                }
+            };
+            els.shopList.appendChild(div);
+        });
+    }
+
+    // --- 共通 ---
+    function resetGame(isPrestige = false) {
+        if(!isPrestige) playClickSound();
+        
+        coins = 100;
+        sessionMaxCoins = 100;
+        totalSpent = 0; totalSpins = 0; totalWins = 0; totalBananaWins = 0;
+        donatedBananas = 0; 
+        
+        bet = 0; bananaGauge = 0;
+        isSuperMode = false; 
+        
+        luckLevel = 1; powerLevel = 1; chanceLevel = 1;
+        shopItems[0].level = 1; shopItems[1].level = 1; shopItems[2].level = 1;
+        
+        if(!isPrestige) {
+             // 破産リセット時
+        }
+
+        isBananaChance = false;
+        
+        document.body.className = ''; 
+        document.getElementById('gameover-modal').style.display = 'none';
+        updateUI();
+    }
+
+    // 背景演出
+    const floatingContainer = document.getElementById('floating-container');
+    function createFloatingItem(char, sizePx) {
+        const item = document.createElement('div');
+        item.classList.add('float-item');
+        item.textContent = char;
+        const size = sizePx || (Math.random() * 40 + 20);
+        item.style.fontSize = size + 'px';
+        item.style.left = Math.random() * 100 + 'vw';
+        item.style.animationDuration = Math.random() * 5 + 5 + 's';
+        floatingContainer.appendChild(item);
+        item.addEventListener('animationend', () => item.remove());
+    }
+
+    function loopBackgroundEffect() {
+        createFloatingItem('🍌');
+        let delay = 2000 - (coins * 0.05); 
+        if (delay < 50) delay = 50; 
+
+        setTimeout(loopBackgroundEffect, delay);
+    }
+    loopBackgroundEffect();
+    updateUI();
+
+</script>
+</body>
+</html>
